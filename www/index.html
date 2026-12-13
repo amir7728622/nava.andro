@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="نوا">
+<link rel="manifest" href="src/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="src/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="src/icon-512.png">
+<link rel="apple-touch-icon" href="src/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&family=Lalezar&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<div id="appCtn" dir="rtl" lang="fa">
+  <!-- ===== هدر ===== -->
+  <header id="topBar">
+    <button id="searchBtn" aria-label="جستجو">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+    </button>
+    <div id="logoEl">نوا<small>مرجع مداحی</small></div>
+    <button id="menuBtn" aria-label="منو">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </header>
+
+  <!-- ===== صفحه خانه ===== -->
+  <main id="page-home" class="page">
+    <!-- بنرهای ویژه (متن و عکس از پنل مدیر قابل ویرایش است) -->
+    <section id="heroRow" aria-label="ویژه"></section>
+    <div id="heroDots"></div>
+
+    <!-- تازه ترین آثار -->
+    <section class="blockSec">
+      <div class="secHead">
+        <h2>تازه ترین آثار</h2>
+        <button class="moreBtn" data-goto="new">بیشتر <span class="arr">‹</span></button>
+      </div>
+      <div class="hScroll" id="freshRow"></div>
+    </section>
+
+    <!-- شهادت امام هادی -->
+    <section class="blockSec">
+      <div class="secHead">
+        <h2>شهادت امام هادی النقی (ع)</h2>
+        <button class="moreBtn" data-goto="new">بیشتر <span class="arr">‹</span></button>
+      </div>
+      <div class="hScroll" id="hadiRow"></div>
+    </section>
+
+    <!-- ویدیوها -->
+    <section class="blockSec" id="videoSec" hidden>
+      <div class="secHead">
+        <h2>آخرین ویدیوها</h2>
+        <button class="moreBtn" data-goto="new">بیشتر <span class="arr">‹</span></button>
+      </div>
+      <div class="hScroll" id="videoRow"></div>
+    </section>
+
+    <!-- محبوب‌ترین‌های اخیر -->
+    <section class="blockSec" id="popSec" hidden>
+      <div class="secHead">
+        <h2>محبوب ترین های اخیر</h2>
+        <button class="moreBtn" data-goto="fav">بیشتر <span class="arr">‹</span></button>
+      </div>
+      <div class="hScroll" id="popRow"></div>
+    </section>
+    <div style="height:18px"></div>
+  </main>
+
+  <!-- ===== صفحه تازه‌ها ===== -->
+  <main id="page-new" class="page" hidden>
+    <div class="pageTitle">تازه ها</div>
+    <div id="newList" class="vList"></div>
+  </main>
+
+  <!-- ===== صفحه محبوب‌ها ===== -->
+  <main id="page-fav" class="page" hidden>
+    <div class="pageTitle">محبوب ها</div>
+    <div id="favList" class="vList"></div>
+    <div id="favEmpty" class="emptyBox" hidden>هنوز چیزی رو به علاقه‌مندی‌ها اضافه نکردی.<br>روی قلب هر مداحی بزن تا اینجا ذخیره بشه.</div>
+  </main>
+
+  <!-- ===== صفحه مداحان ===== -->
+  <main id="page-maddah" class="page" hidden>
+    <div class="pageTitle">مداحان</div>
+    <div id="maddahList" class="vList"></div>
+  </main>
+
+  <!-- ===== صفحه فهرست پخش ===== -->
+  <main id="page-playlist" class="page" hidden>
+    <div class="pageTitle">فهرست پخش</div>
+    <div id="queueList" class="vList"></div>
+    <div id="queueEmpty" class="emptyBox">فهرست پخشت خالیه.<br>از روی هر کارت، دکمه «+» رو بزن تا اضافه بشه.</div>
+    <button id="clearQueueBtn" hidden>پاک کردن همه</button>
+  </main>
+
+  <!-- ===== صفحه دسته‌بندی بنر ===== -->
+  <main id="page-coll" class="page" hidden>
+    <div id="collHead"><button id="collBack" aria-label="بازگشت">‹</button><div id="collTitle"></div><button id="collAddBtn" hidden aria-label="افزودن مداحی">＋</button></div>
+    <div id="collList" class="vList"></div>
+    <div id="collEmpty" class="emptyBox" hidden>هنوز آهنگی در این بخش ثبت نشده.</div>
+  </main>
+
+  <!-- مینی‌پلیر -->
+  <div id="miniPlayer" hidden>
+    <div id="miniProg"><i></i></div>
+    <div id="miniCover">یا</div>
+    <div id="miniMeta"><b id="miniTitle">—</b><span id="miniSub">—</span></div>
+    <button id="miniFav" aria-label="علاقه">♡</button>
+    <button id="miniToggle" aria-label="پخش/توقف">
+      <svg id="miniPlayIcon" viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+  </div>
+
+  <!-- ناوبری پایین -->
+  <nav id="bottomNav">
+    <button data-tab="home" class="on"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></span><span>خانه</span></button>
+    <button data-tab="new"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></span><span>تازه ها</span></button>
+    <button data-tab="fav"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4c.9-1.3 2.3-2.4 4.3-2.4 3.4 0 5.3 3.6 3.7 6.7C19.5 16.3 12 21 12 21z" transform="scale(.92) translate(1,1)"/></svg></span><span>محبوب ها</span></button>
+    <button data-tab="maddah"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15.5 15.2c2.8.4 5 2.6 5 5.3"/></svg></span><span>مداحان</span></button>
+    <button data-tab="playlist"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="16" y2="6"/><line x1="4" y1="10" x2="16" y2="10"/><line x1="4" y1="14" x2="14" y2="14"/><circle cx="17" cy="17" r="3"/><path d="M19.5 16v-6l3-1v6"/></svg></span><span>فهرست پخش</span></button>
+  </nav>
+
+  <!-- پلیر تمام‌صفحه -->
+  <div id="playerSheet" hidden>
+    <div id="sheetHandle"></div>
+    <button id="sheetClose">‹</button>
+    <div id="sheetCover">یا هادی</div>
+    <div id="sheetTitle">یا ایها الهادی</div>
+    <div id="sheetSub">شهادت امام هادی (ع)</div>
+    <div id="sheetMaddah">سید مجید بنی‌فاطمه</div>
+    <input id="seekBar" type="range" min="0" max="1000" value="0" dir="ltr">
+    <div id="timeRow"><span id="curT">۰۰:۰۰</span><span id="durT">۰۶:۱۲</span></div>
+    <div id="sheetCtrls">
+      <button id="shPrev"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M6 5h2.5v14H6z"/><path d="M20 5v14L9.5 12z"/></svg></button>
+      <button id="shPlay"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path id="shPlayPath" d="M8 5v14l11-7z"/></svg></button>
+      <button id="shNext"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M15.5 5H18v14h-2.5z"/><path d="M4 5v14l10.5-7z"/></svg></button>
+    </div>
+    <div id="sheetActs">
+      <button id="shFav">♡ علاقه</button>
+      <button id="shAdd">＋ فهرست پخش</button>
+      <button id="shShare">اشتراک</button>
+    </div>
+    <div id="sheetLyrics">تو روح دعایی، تو سرّ جهادی<br>ای آینه‌دار نور الهی…<br><br><span>متن نمایشی — فایل صوتی واقعی به‌زودی افزوده می‌شود.</span></div>
+  </div>
+  <!-- پخش ویدیو -->
+  <div id="videoSheet" hidden>
+    <div id="vHead"><button id="videoMore" aria-label="بیشتر">•••</button><button id="videoClose" aria-label="بستن">∨</button></div>
+    <div id="vStage"><video id="videoEl" playsinline preload="metadata"></video></div>
+    <div id="videoTitle"></div>
+    <div id="videoSub"></div>
+    <input id="vSeek" type="range" min="0" max="1000" value="0" dir="ltr">
+    <div id="vTimeRow"><span id="vCur">۰۰:۰۰</span><span id="vDur">۰۰:۰۰</span></div>
+    <div id="vCtrls">
+      <button id="vShuffle" aria-label="پخش تصادفی"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg></button>
+      <button id="vPrev" aria-label="قبلی"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M6 5h2.5v14H6z"/><path d="M20 5v14L9.5 12z"/></svg></button>
+      <button id="vPlay" aria-label="پخش/توقف"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path id="vPlayIcon" d="M8 5v14l11-7z"/></svg></button>
+      <button id="vNext" aria-label="بعدی"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M15.5 5H18v14h-2.5z"/><path d="M4 5v14l10.5-7z"/></svg></button>
+      <button id="vRepeat" aria-label="تکرار"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
+    </div>
+    <div id="vTabs"><button id="vLyricBtn">متن شعر</button><button id="vRelBtn">آثار مرتبط</button></div>
+    <div id="vLyric" class="vPanel" hidden></div>
+    <div id="vRel" class="vPanel" hidden></div>
+  </div>
+  <div id="scrim" hidden></div>
+
+  <!-- جستجو -->
+  <div id="searchOver" hidden>
+    <div id="searchHead">
+      <input id="searchInput" placeholder="جستجوی مداحی، مداح…">
+      <button id="searchClose">بستن</button>
+    </div>
+    <div id="searchList" class="vList"></div>
+  </div>
+
+  <!-- ورود مدیر -->
+  <div id="adminLogin" hidden>
+    <div class="admBox">
+      <b>ورود مدیر</b>
+      <p>رمز مدیر را وارد کن (پیش‌فرض: ۱۲۳۴)</p>
+      <input id="pinInput" inputmode="numeric" placeholder="رمز">
+      <div class="admRowBtns"><button id="pinOk">ورود</button><button id="pinCancel">انصراف</button></div>
+    </div>
+  </div>
+
+  <!-- پنل مدیر: بنرهای صفحه اول -->
+  <div id="adminSheet" hidden>
+    <div id="adminHead"><b>پنل مدیریت</b><button id="adminClose">بستن</button></div>
+    <div id="admTabs">
+      <button data-atab="slides" class="on">بنرها</button>
+      <button data-atab="tracks">آهنگ‌ها</button>
+      <button data-atab="videos">ویدیوها</button>
+      <button data-atab="settings">تنظیمات</button>
+    </div>
+    <div class="atab" id="atab-slides"><div id="admSlideList"></div><button id="admAddSlide" class="admAddBtn">＋ افزودن بنر</button></div>
+    <div class="atab" id="atab-tracks" hidden><div id="admTrackList"></div><button id="admAddTrack" class="admAddBtn">＋ افزودن آهنگ</button></div>
+    <div class="atab" id="atab-videos" hidden><div id="admVideoList"></div><button id="admAddVideo" class="admAddBtn">＋ افزودن ویدیو</button></div>
+    <div class="atab" id="atab-settings" hidden>
+      <div class="admSec">
+        <b>تغییر رمز مدیر</b>
+        <div class="admRowBtns"><input id="newPinInput" inputmode="numeric" placeholder="رمز جدید (حداقل ۴ رقم)"><button id="pinSave">ثبت</button></div>
+      </div>
+      <div class="admSec admRowBtns">
+        <button id="admExport">خروجی (فایل)</button>
+        <button id="admImportBtn">درون‌ریزی</button>
+        <button id="admReset">بازنشانی</button>
+        <button id="admLogout">خروج مدیر</button>
+      </div>
+      <input type="file" id="admImportFile" accept="application/json" hidden>
+      <p class="admHint">تغییرات خودکار روی همین گوشی ذخیره می‌شود. با «خروجی» یک فایل پشتیبان (بنرها + آهنگ‌ها + ویدیوها) می‌گیری؛ برای آمدن در نسخه نصبی بعدی آن را برای سازنده بفرست.</p>
+    </div>
+    <div id="admEditor" hidden><button id="admBack">→ بازگشت به فهرست</button><div id="admForm"></div></div>
+  </div>
+
+  <!-- کشو -->
+  <aside id="drawer" hidden>
+    <div id="drawerHead"><b>نــوا</b><span>مرجع مداحی فارسی</span></div>
+    <button data-goto="home">خانه</button>
+    <button data-goto="new">تازه ها</button>
+    <button data-goto="fav">محبوب ها</button>
+    <button data-goto="maddah">مداحان</button>
+    <button data-goto="playlist">فهرست پخش</button>
+    <hr>
+    <div style="color:#888;font-size:12px;padding:12px 6px 2px">⚙ تنظیمات</div>
+    <button id="adminLoginBtn">ورود مدیر (افزودن آهنگ)</button>
+    <button id="adminPanelBtn" hidden>مدیریت بنرهای صفحه اول</button>
+    <button id="installBtn">نصب روی گوشی (افزودن به صفحه اصلی)</button>
+    <p id="drawerHint">این نسخه وب‌اپ است و روی اندروید و آیفون بدون نصب از مرورگر اجرا می‌شود. برای حالت تمام‌صفحه، از منوی مرورگر «Add to Home Screen» را بزن.</p>
+  </aside>
+</div>
+
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  #appCtn [hidden]{display:none !important}
+  html{color-scheme:dark}
+  body{background:#000;color:#fff;margin:0;font-family:"Vazirmatn","IRANSans","Tahoma",system-ui,sans-serif;text-align:right}
+  #appCtn{max-width:480px;margin:0 auto;min-height:100dvh;background:#000;position:relative;padding-bottom:132px}
+  /* هدر */
+  #topBar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;background:rgba(0,0,0,.86);backdrop-filter:blur(12px);direction:ltr}
+  #topBar button{background:none;border:0;color:#fff;padding:6px;cursor:pointer}
+  #logoEl{color:#d61f26;font-family:"Lalezar","Vazirmatn","Tahoma",sans-serif;font-weight:400;font-size:34px;line-height:1.1;transform:skewX(-6deg);text-align:center}
+  #logoEl small{display:block;font-family:"Vazirmatn","Tahoma",sans-serif;font-size:9.5px;font-weight:400;color:#8e8e93;transform:skewX(6deg)}
+  /* بنر */
+  #heroRow{display:flex;gap:12px;overflow-x:auto;padding:8px 14px 4px;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start}
+  #heroRow::-webkit-scrollbar{display:none}
+  .heroSlide{flex:0 0 86%;scroll-snap-align:center;cursor:pointer}
+  .heroCard{border-radius:16px;height:236px;padding:18px 16px 14px;position:relative;overflow:hidden;cursor:pointer;border:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+  .heroCard.hasImg{padding:0;justify-content:flex-start}
+  .heroPhoto{display:block;width:100%;height:236px;object-fit:cover;background:#111}
+  .heroPattern{position:absolute;inset:0;background-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2276%22 height=%2276%22 viewBox=%220 0 76 76%22><g fill=%22none%22 stroke=%22%23e9c46a%22 stroke-opacity=%220.3%22><rect x=%2220%22 y=%2220%22 width=%2236%22 height=%2236%22/><rect x=%2220%22 y=%2220%22 width=%2236%22 height=%2236%22 transform=%22rotate(45 38 38)%22/><circle cx=%2238%22 cy=%2238%22 r=%225%22/><circle cx=%220%22 cy=%220%22 r=%2210%22/><circle cx=%2276%22 cy=%220%22 r=%2210%22/><circle cx=%220%22 cy=%2276%22 r=%2210%22/><circle cx=%2276%22 cy=%2276%22 r=%2210%22/></g></svg>');background-size:76px;opacity:.6;pointer-events:none}
+  .heroTop{position:relative;text-align:center;color:#f0c886;font-size:12.5px}
+  .heroGreen{background:radial-gradient(120% 130% at 50% 0%,#0e5a4a 0%,#072e26 55%,#041915 100%)}
+  .heroAshura{background:radial-gradient(120% 140% at 20% 10%,#7a1d12 0%,#2a0f0a 52%,#0c0605 100%)}
+  .heroBlue{background:radial-gradient(120% 130% at 50% 0%,#123a6b 0%,#0a1c33 60%,#050b16 100%)}
+  #collHead{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;padding:8px 8px 4px;direction:ltr}
+  #collBack{background:#1c1c1e;border:0;color:#fff;width:38px;height:38px;border-radius:99px;font-size:24px;line-height:1;cursor:pointer}
+  #collTitle{text-align:center;font-family:"Lalezar","Vazirmatn","Tahoma",sans-serif;font-size:22px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #collAddBtn{background:#0e5a4a;border:0;color:#fff;width:38px;height:38px;border-radius:99px;font-size:22px;line-height:1;cursor:pointer}
+  .cRow{display:flex;gap:12px;align-items:center;padding:11px 8px;cursor:pointer}
+  .cCov{width:64px;height:64px;flex:0 0 64px;border-radius:12px;background:#1c1c1e;display:flex;align-items:center;justify-content:center;font-family:"Lalezar","Vazirmatn",sans-serif;font-size:24px;color:#fff;background-size:cover;background-position:center}
+  .cMeta{flex:1;min-width:0}
+  .cMeta b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cMeta span{color:#8e8e93;font-size:12.5px}
+  .cDel{background:none;border:0;color:#ff8a80;font-size:18px;padding:10px;cursor:pointer}
+  .heroCalli{font-family:"Lalezar","Vazirmatn","Tahoma",sans-serif;font-size:29px;font-weight:400;line-height:1.6;text-align:center;margin-top:8px;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+  .heroCalli.small{font-size:24px}
+  .heroGreen .heroCalli{font-family:"Aref Ruqaa","Lalezar","Vazirmatn",sans-serif;font-weight:700;font-size:27px;line-height:2.1}
+  .heroBot{position:relative;text-align:center;color:#e8e8e8;font-size:12.5px;margin-top:6px}
+  .heroCaption{text-align:center;font-size:13.5px;margin-top:8px;color:#fff}
+  #heroDots{display:flex;gap:6px;justify-content:center;padding:8px 0 2px}
+  #heroDots span{width:6px;height:6px;border-radius:99px;background:#333}
+  #heroDots span.on{background:#fff;width:18px}
+  /* سکشن */
+  .blockSec{margin-top:14px}
+  .secHead{display:flex;align-items:center;justify-content:space-between;padding:6px 14px 10px}
+  .secHead h2{font-family:"Lalezar","Vazirmatn","Tahoma",sans-serif;font-size:18px;margin:0;font-weight:400}
+  .moreBtn{background:none;border:0;color:#bbb;font-size:13px;display:flex;align-items:center;gap:4px;cursor:pointer;font-family:inherit}
+  .moreBtn .arr{font-size:20px;line-height:1}
+  .hScroll{display:flex;gap:12px;overflow-x:auto;padding:2px 14px 6px;scrollbar-width:none}
+  .hScroll::-webkit-scrollbar{display:none}
+  .tCard{flex:0 0 124px;cursor:pointer}
+  .tImg{width:124px;height:138px;border-radius:12px;background:#181818;border:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;position:relative;overflow:hidden}
+  .tImg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.72))}
+  .tImg b{position:relative;z-index:1}
+  .tCard h3{font-size:12.5px;margin:8px 0 2px;line-height:1.7;font-weight:700;min-height:42px}
+  .tCard p{margin:0;color:#8e8e93;font-size:11.5px;line-height:1.7}
+  .tCard.land{flex:0 0 200px}
+  .tCard.land .tImg{width:200px;height:118px;font-size:26px}
+  .tImg i{position:relative;z-index:1;font-style:normal}
+  .vDur{position:absolute;bottom:6px;left:6px;z-index:2;background:rgba(0,0,0,.78);color:#fff;font-size:11px;padding:2px 8px;border-radius:8px}
+  .mCard{flex:0 0 110px;text-align:center;cursor:pointer}
+  .mAv{width:72px;height:72px;border-radius:99px;margin:0 auto;background:#1c1c1e;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+  .mCard b{display:block;font-size:12.5px;margin-top:8px}
+  .mCard span{color:#8e8e93;font-size:11px}
+  /* صفحات داخلی */
+  .pageTitle{font-family:"Lalezar","Vazirmatn","Tahoma",sans-serif;font-size:23px;font-weight:400;padding:10px 16px}
+  .vList{padding:0 12px;display:flex;flex-direction:column;gap:8px}
+  .vRow{display:flex;gap:10px;align-items:center;background:#101012;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:8px;cursor:pointer}
+  .vRow .c{width:56px;height:56px;border-radius:10px;flex:0 0 56px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+  .vRow .m{flex:1;min-width:0}
+  .vRow .m b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vRow .m span{color:#8e8e93;font-size:12px}
+  .vRow .a{display:flex;gap:2px}
+  .vRow .a button{background:none;border:0;color:#fff;font-size:19px;padding:8px;cursor:pointer}
+  .vRow .a button.liked{color:#ff453a}
+  .emptyBox{color:#8e8e93;text-align:center;line-height:2;padding:30px 20px;font-size:13.5px}
+  #clearQueueBtn{margin:14px auto;display:block;background:#1c1c1e;color:#ff9f0a;border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:10px 22px;font-family:inherit;cursor:pointer}
+  /* مینی پلیر + ناو */
+  #miniPlayer{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 16px));background:#1e1e20;border:1px solid rgba(255,255,255,.1);border-radius:14px;display:flex;align-items:center;gap:10px;padding:8px 10px;z-index:40}
+  #miniProg{position:absolute;top:0;right:12px;left:12px;height:2px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+  #miniProg i{display:block;height:100%;width:0;background:#ff453a}
+  #miniCover{width:42px;height:42px;border-radius:10px;background:#0e5a4a;display:flex;align-items:center;justify-content:center;font-weight:800}
+  #miniMeta{flex:1;min-width:0}#miniMeta b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#miniMeta span{color:#aaa;font-size:11.5px}
+  #miniPlayer button{background:none;border:0;color:#fff;cursor:pointer;font-size:20px}
+  #bottomNav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);background:rgba(16,16,18,.96);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.08);display:flex;z-index:39;padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
+  #bottomNav button{flex:1;background:none;border:0;color:#8e8e93;font-size:10.5px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;cursor:pointer;border-radius:12px}
+  #bottomNav button.on{color:#fff}
+  #bottomNav button.on .ic{background:#2a2a2e;border-radius:99px;padding:2px 14px}
+  #bottomNav .ic{display:flex}
+  /* شیت پلیر */
+  #scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:48}
+  #playerSheet{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);max-height:92dvh;overflow:auto;background:#0e0e10;border-radius:22px 22px 0 0;z-index:49;padding:8px 20px 30px;text-align:center;border-top:1px solid rgba(255,255,255,.1)}
+  #sheetHandle{width:42px;height:5px;border-radius:99px;background:#333;margin:6px auto 2px}
+  #sheetClose{position:absolute;left:14px;top:12px;background:none;border:0;color:#aaa;font-size:28px;cursor:pointer}
+  #sheetCover{width:100%;aspect-ratio:1/.72;border-radius:16px;margin:14px 0;background:radial-gradient(120% 130% at 50% 0%,#0e5a4a,#041915);display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;border:1px solid rgba(255,255,255,.1)}
+  #sheetTitle{font-family:"Lalezar","Vazirmatn","Tahoma",sans-serif;font-size:23px;font-weight:400;margin:4px 0 2px}
+  #sheetSub,#sheetMaddah{color:#999;font-size:13px}
+  #seekBar{width:100%;margin:16px 0 6px;accent-color:#ff453a}
+  #timeRow{display:flex;justify-content:space-between;color:#888;font-size:12px}
+  #sheetCtrls{display:flex;align-items:center;justify-content:center;gap:26px;margin:8px 0}
+  #sheetCtrls button{background:none;border:0;color:#fff;font-size:30px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  #sheetCtrls button svg{display:block}
+  #shPlay{background:#fff !important;color:#000 !important;width:64px;height:64px;border-radius:99px;display:flex;align-items:center;justify-content:center}
+  #sheetActs{display:flex;gap:8px;justify-content:center;margin:6px 0 12px}
+  #sheetActs button{background:#1c1c1e;border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:8px 14px;font-family:inherit;font-size:12.5px;cursor:pointer}
+  #sheetLyrics{color:#ccc;font-size:14px;line-height:2.2;background:#141416;border-radius:14px;padding:14px}
+  #sheetLyrics span{color:#777;font-size:12px}
+  /* جستجو و کشو */
+  #searchOver{position:fixed;inset:0;background:#000;z-index:50;padding:14px;overflow:auto}
+  #searchHead{display:flex;gap:8px}
+  #searchInput{flex:1;background:#1c1c1e;border:1px solid rgba(255,255,255,.12);border-radius:12px;color:#fff;padding:12px;font-family:inherit;font-size:14px}
+  #searchClose{background:#1c1c1e;border:0;color:#fff;border-radius:12px;padding:0 16px;cursor:pointer;font-family:inherit}
+  #searchList{margin-top:12px}
+  #drawer{position:fixed;top:0;bottom:0;right:0;width:min(320px,84vw);background:#101012;z-index:51;padding:20px 16px;border-left:1px solid rgba(255,255,255,.1);overflow:auto}
+  #drawerHead b{font-size:24px;color:#d61f26}#drawerHead span{display:block;color:#888;font-size:12px;margin:4px 0 14px}
+  #drawer button{display:block;width:100%;text-align:right;background:none;border:0;color:#fff;padding:12px 6px;font-family:inherit;font-size:14.5px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06)}
+  #drawerHint{color:#777;font-size:12px;line-height:2}
+  .heroDark{background:radial-gradient(120% 130% at 50% 0%,#2c2c33 0%,#141417 60%,#060607 100%)}
+  /* پنل مدیر */
+  #adminLogin{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:53;display:flex;align-items:center;justify-content:center;padding:20px}
+  #adminLogin[hidden]{display:none}
+  .admBox{background:#151517;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px;width:min(360px,100%);text-align:center}
+  .admBox p{color:#999;font-size:12.5px}
+  .admBox input{width:100%;background:#1c1c1e;border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;padding:11px;font-family:inherit;font-size:15px;text-align:center;margin-top:8px}
+  #adminSheet{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);max-height:92dvh;overflow:auto;background:#0e0e10;border-radius:22px 22px 0 0;z-index:52;padding:12px 16px 30px;border-top:1px solid rgba(255,255,255,.1);text-align:right}
+  #adminHead{display:flex;justify-content:space-between;align-items:center}
+  #adminHead b{font-size:16px}
+  .admHint{color:#888;font-size:12px;line-height:2}
+  #adminSheet button{background:#1c1c1e;border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:99px;padding:8px 14px;font-family:inherit;font-size:12.5px;cursor:pointer}
+  #adminSheet button[disabled]{opacity:.35}
+  .admSlide{background:#161618;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;margin:10px 0}
+  .admSlideHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .admSlide label{display:block;font-size:12.5px;color:#bbb;margin-top:10px}
+  #adminSheet input,#adminSheet textarea,#adminSheet select{width:100%;background:#1c1c1e;border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;padding:10px;font-family:inherit;font-size:13.5px;margin-top:6px}
+  #adminSheet .chk{display:flex;align-items:center;gap:8px}
+  #adminSheet .chk input{width:auto}
+  .bgPick{display:flex;gap:8px;margin-top:8px}
+  .bgPick .sw{width:52px;height:32px;border-radius:9px;border:2px solid transparent;padding:0}
+  .sw.green{background:linear-gradient(150deg,#0e5a4a,#041915)}.sw.red{background:linear-gradient(150deg,#7a1d12,#0c0605)}
+  .sw.blue{background:linear-gradient(150deg,#123a6b,#050b16)}.sw.dark{background:linear-gradient(150deg,#2c2c33,#060607)}
+  .sw.on{border-color:#fff}
+  .admPhoto{display:flex;gap:10px;align-items:center;margin-top:12px}
+  .admPhoto img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+  .admPhoto .noImg{width:64px;height:64px;flex:0 0 64px;border-radius:10px;background:#1c1c1e;display:flex;align-items:center;justify-content:center;font-size:11px;color:#777}
+  .admRowBtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .admSec{margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
+  #admAdd{width:100%;margin-top:6px;border-style:dashed}
+  /* تب‌های مدیریت + ویدیو */
+  #admTabs{display:flex;gap:6px;margin:12px 0 4px}
+  #admTabs button{flex:1}
+  #admTabs button.on{background:#fff !important;color:#000 !important;font-weight:800}
+  .admAddBtn{width:100%;margin:6px 0;border-style:dashed}
+  .admRow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#161618;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px}
+  .admRow>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .admRow .rowBtns{display:flex;gap:6px;flex:0 0 auto}
+  .admMedia{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#101012;border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:10px;margin-top:8px;font-size:12.5px}
+  .abadge{background:#d61f26;border-radius:99px;font-size:10px;padding:1px 8px;font-weight:700;white-space:nowrap}
+  #adminSheet .danger{background:#3a1414 !important;border-color:#7a1d12 !important;color:#ffb4ab !important}
+  #admBack{margin-bottom:4px}
+  #admForm video{width:100%;border-radius:10px;background:#000;margin-top:8px;max-height:40dvh}
+  .vImg{background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center}
+  .vImg i{font-style:normal;background:rgba(0,0,0,.55);width:44px;height:44px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:17px;border:1px solid rgba(255,255,255,.25)}
+  #videoSheet{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);max-height:94dvh;overflow:auto;background:#000;border-radius:22px 22px 0 0;z-index:49;padding:8px 20px 30px;text-align:center;border-top:1px solid rgba(255,255,255,.1)}
+  #vHead{display:flex;justify-content:space-between;align-items:center;direction:ltr;padding:2px 0 4px}
+  #vHead button{background:#1c1c1e;border:0;color:#fff;width:38px;height:38px;border-radius:99px;font-size:16px;cursor:pointer}
+  #vStage{background:#000;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.08);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+  #videoEl{width:100%;height:100%;object-fit:contain;background:#000}
+  #videoTitle{font-family:"Lalezar","Vazirmatn","Tahoma",sans-serif;font-size:22px;font-weight:400;margin:14px 0 2px}
+  #videoSub{color:#999;font-size:13px}
+  #vSeek{width:100%;margin:12px 0 0}
+  #vTimeRow{display:flex;justify-content:space-between;color:#888;font-size:12px;margin-top:2px}
+  #vCtrls{display:flex;align-items:center;justify-content:space-evenly;margin:8px 0 2px}
+  #vCtrls button{background:none;border:0;color:#d7d7dc;font-size:26px;cursor:pointer;padding:6px;display:flex;align-items:center;justify-content:center;opacity:.92}
+  #vCtrls button svg{display:block}
+  #vCtrls button.on{color:#ff453a;opacity:1}
+  #vPlay{width:64px;height:64px;border-radius:99px;border:1.5px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center}
+  #vTabs{display:flex;gap:10px;margin-top:14px}
+  #vTabs button{flex:1;background:#1c1c1e;border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:14px;padding:12px;font-family:inherit;font-size:13.5px;cursor:pointer}
+  .vPanel{background:#141416;border-radius:14px;padding:14px;margin-top:10px;text-align:right;line-height:2.1;font-size:13.5px;color:#ddd;white-space:pre-wrap}
+  .vRelRow{display:flex;gap:10px;align-items:center;padding:8px 2px;cursor:pointer;text-align:right}
+  .vRelRow .cCov{width:72px;height:46px;flex:0 0 72px;font-size:18px}
+</style>
+
+<script>
+(() => {
+  const DEFAULT_TRACKS = [
+    {t:"یا ایها الهادی", s:"شهادت امام هادی (ع)", m:"سید مجید بنی‌فاطمه", c:"#0e5a4a", tag:"هادی", dur:372},
+    {t:"یاد تو آیینه و نام تو نور", s:"شهادت امام هادی (ع)", m:"میثم مطیعی", c:"#5a1a0e", tag:"هادی", dur:318},
+    {t:"تو روح دعایی تو سر جهادی", s:"شهادت امام هادی (ع)", m:"سید مهدی میرداماد", c:"#1a2a5a", tag:"هادی", dur:295},
+    {t:"مبارزه با ظلم تا ظهور", s:"حماسی | محرم", m:"محمود کریمی", c:"#6b1212", tag:"حماسی", dur:341},
+    {t:"ای علمدار وفادار", s:"تاسوعا | حضرت عباس (ع)", m:"جواد مقدم", c:"#3a3a3f", tag:"محرم", dur:402},
+    {t:"شب قدر و ناله‌های سحر", s:"شهادت امام علی (ع)", m:"حسین طاهری", c:"#123a6b", tag:"قدر", dur:285},
+    {t:"یا غریب الغربا یا رضا", s:"شهادت امام رضا (ع)", m:"رضا نریمانی", c:"#0e3a2e", tag:"رضا", dur:356},
+    {t:"فاطمیه، مادرم زهرا", s:"ایام فاطمیه (س)", m:"مجید بنی‌فاطمه", c:"#2e2e33", tag:"فاطمیه", dur:389},
+    {t:"اربعین حسینی", s:"پیاده‌روی اربعین", m:"میثم مطیعی", c:"#4a2a0e", tag:"اربعین", dur:310},
+  ];
+  let TRACKS;
+  try{ TRACKS=JSON.parse(localStorage.getItem("nava-tracks")||"null")||JSON.parse(JSON.stringify(DEFAULT_TRACKS)); }
+  catch(e){ TRACKS=JSON.parse(JSON.stringify(DEFAULT_TRACKS)); }
+  function saveTracks(){ localStorage.setItem("nava-tracks",JSON.stringify(TRACKS)); }
+  if(TRACKS.some(tr=>!tr.addedAt)){ TRACKS.forEach((tr,i)=>{ if(!tr.addedAt) tr.addedAt=(i+1); }); try{ saveTracks(); }catch(e){} }
+  let MADDAHS=[];
+  function syncMaddahs(){ MADDAHS=[...new Set(TRACKS.map(x=>x.m||"بی‌نام"))].map(m=>({name:m,n:TRACKS.filter(x=>(x.m||"بی‌نام")===m).length,c:(TRACKS.find(x=>(x.m||"بی‌نام")===m)||{}).c||"#333"})); }
+  let VIDEOS;
+  try{ VIDEOS=JSON.parse(localStorage.getItem("nava-videos")||"null")||[]; }catch(e){ VIDEOS=[]; }
+  if(!Array.isArray(VIDEOS)) VIDEOS=[];
+  function saveVideos(){ localStorage.setItem("nava-videos",JSON.stringify(VIDEOS)); }
+  const idb=(()=>{ let db=null;
+    const open=()=>new Promise((res,rej)=>{ if(db) return res(db);
+      const r=indexedDB.open("navaMedia",1);
+      r.onupgradeneeded=()=>r.result.createObjectStore("files");
+      r.onsuccess=()=>{ db=r.result; res(db); }; r.onerror=()=>rej(r.error); });
+    return {
+      put(k,v){ return open().then(d=>new Promise((res,rej)=>{ const t=d.transaction("files","readwrite"); t.objectStore("files").put(v,k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); })); },
+      get(k){ return open().then(d=>new Promise((res,rej)=>{ const q=d.transaction("files").objectStore("files").get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); })); },
+      del(k){ return open().then(d=>new Promise((res,rej)=>{ const t=d.transaction("files","readwrite"); t.objectStore("files").delete(k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); })); }
+    };
+  })();
+  function renderAll(){ renderHero(); syncMaddahs(); renderHome(); const si=$("searchInput"); renderLists(si?(si.value||""):""); }
+  let favs = new Set(JSON.parse(localStorage.getItem("nava-favs")||"[]"));
+  let queue = JSON.parse(localStorage.getItem("nava-queue")||"[0,1,2]");
+  let plays={}; try{ plays=JSON.parse(localStorage.getItem("nava-plays")||"{}")||{}; }catch(e){ plays={}; }
+  let cur = -1, playing=false, prog=0, timer=null;
+  const $ = id => document.getElementById(id);
+  const faNum = n => String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+  const fmt = s => { s=+s; if(!isFinite(s)||s<0) s=0; return faNum(String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0")); };
+
+  function save(){ localStorage.setItem("nava-favs",JSON.stringify([...favs])); localStorage.setItem("nava-queue",JSON.stringify(queue)); }
+
+  // ===== بنرهای صفحه اول (قابل ویرایش توسط مدیر) =====
+  const DEFAULT_SLIDES=[
+    {title:"یا علی بن محمد\nالهادی", top:"مجموعه مداحی", bot:"", sub:"شهادت امام هادی النقی (ع)", bg:"green", img:null, track:0, tag:"هادی", small:false},
+    {title:"مبارزه با ظلم\nتا ظهور", top:"", bot:"", sub:"مبارزه با استکبار", bg:"red", img:null, track:3, tag:"حماسی", small:true},
+    {title:"یا غریب الغربا\nیا رضا (ع)", top:"", bot:"", sub:"شهادت امام رضا (ع)", bg:"blue", img:null, track:6, tag:"رضا", small:true},
+  ];
+  let slides;
+  try{ slides=JSON.parse(localStorage.getItem("nava-slides")||"null")||JSON.parse(JSON.stringify(DEFAULT_SLIDES)); }
+  catch(e){ slides=JSON.parse(JSON.stringify(DEFAULT_SLIDES)); }
+  function saveSlides(){ localStorage.setItem("nava-slides",JSON.stringify(slides)); }
+  const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const BGCLS={green:"heroGreen",red:"heroAshura",blue:"heroBlue",dark:"heroDark"};
+  function renderHero(){
+    $("heroRow").innerHTML=slides.map((sl,si)=>{
+      const cap=((sl.sub||"").trim()||(sl.title||"").replace(/\n/g," ").trim());
+      const inner=sl.img
+        ? `<img class="heroPhoto" src="${sl.img}" alt="">`
+        : `<div class="heroPattern"></div>${(sl.top||"").trim()?`<div class="heroTop">${esc(sl.top)}</div>`:""}<div class="heroCalli${sl.small?" small":""}">${esc(sl.title).replace(/\n/g,"<br>")}</div>${(sl.bot||"").trim()?`<div class="heroBot">${esc(sl.bot)}</div>`:""}`;
+      return `<div class="heroSlide" data-track="${sl.track??0}" data-s="${si}"><article class="heroCard ${sl.img?"hasImg":(BGCLS[sl.bg]||"heroGreen")}">${inner}</article>${cap?`<div class="heroCaption">${esc(cap)}</div>`:""}</div>`;
+    }).join("");
+    $("heroDots").innerHTML=slides.map((_,i)=>`<span class="${i===0?"on":""}"></span>`).join("");
+  }
+
+  function cardHTML(tr,i){
+    const inner=tr.cover?"":`<b>${esc((tr.t||"").slice(0,2))}</b>`;
+    const st=tr.cover?` style="background-image:url(${tr.cover});background-size:cover;background-position:center"`:` style="background:linear-gradient(160deg,${tr.c||"#333"},#0a0a0a)"`;
+    return `<article class="tCard" data-i="${i}"><div class="tImg"${st}>${inner}</div><h3>${esc(tr.t||"")}</h3><p>${esc(tr.s||"")}<br>${esc(tr.m||"")}</p></article>`;
+  }
+  function videoCardHTML(v){
+    const st=v.thumb?` style="background-image:url(${v.thumb})"`:``;
+    return `<article class="tCard land" data-v="${v.id}"><div class="tImg vImg"${st}><i>▶</i>${v.dur?`<span class="vDur">${fmt(v.dur)}</span>`:""}</div><h3>${esc(v.title||"")}</h3><p>${esc(v.sub||"")}</p></article>`;
+  }
+  function renderHome(){
+    $("freshRow").innerHTML = TRACKS.map((tr,i)=>({tr,i})).sort((a,b)=>((b.tr.addedAt||0)-(a.tr.addedAt||0))).map(x=>cardHTML(x.tr,x.i)).join("");
+    $("hadiRow").innerHTML = TRACKS.map((tr,i)=>({tr,i})).filter(x=>x.tr.tag==="هادی").map(x=>cardHTML(x.tr,x.i)).join("");
+    const hasV=VIDEOS.length>0;
+    $("videoSec").hidden=!hasV;
+    if(hasV) $("videoRow").innerHTML=VIDEOS.map(videoCardHTML).join("");
+    const played=Object.keys(plays).map(Number).filter(i=>TRACKS[i]&&(plays[i]||0)>0).sort((a,b)=>plays[b]-plays[a]).slice(0,6);
+    $("popSec").hidden=!played.length;
+    if(played.length) $("popRow").innerHTML=played.map(i=>cardHTML(TRACKS[i],i)).join("");
+  }
+  function rowHTML(i){
+    const tr=TRACKS[i]; if(!tr) return "";
+    const f=favs.has(i)?"liked":"", fh=favs.has(i)?"♥":"♡";
+    const inner=tr.cover?"":esc((tr.t||"").slice(0,2));
+    const st=tr.cover?` style="background-image:url(${tr.cover});background-size:cover;background-position:center"`:` style="background:linear-gradient(150deg,${tr.c||"#333"},#101010)"`;
+    return `<div class="vRow" data-i="${i}"><div class="c"${st}>${inner}</div><div class="m"><b>${esc(tr.t||"")}${tr.audio?' <span class="abadge">صوتی</span>':""}</b><span>${esc(tr.m||"")}${tr.s?` • ${esc(tr.s)}`:""}${tr.dur?` • ${fmt(tr.dur)}`:""}</span></div><div class="a"><button class="favB ${f}" data-f="${i}">${fh}</button><button data-q="${i}">＋</button></div></div>`;
+  }
+  function renderLists(filter=""){
+    const f = filter.trim();
+    const match = tr => !f || (tr.t+tr.m+tr.s).includes(f);
+    $("newList").innerHTML = TRACKS.map((tr,i)=>({tr,i})).filter(x=>match(x.tr)).sort((a,b)=>((b.tr.addedAt||0)-(a.tr.addedAt||0))).map(x=>rowHTML(x.i)).join("") || `<div class="emptyBox">نتیجه‌ای پیدا نشد.</div>`;
+    const fi=[...favs];
+    $("favList").innerHTML = fi.map(rowHTML).join("");
+    $("favEmpty").hidden = fi.length>0;
+    $("maddahList").innerHTML = MADDAHS.map(m=>`<div class="vRow" data-m="${m.name}"><div class="c" style="border-radius:99px;background:${m.c}">${m.name.slice(0,1)}</div><div class="m"><b>${m.name}</b><span>${faNum(m.n)} اثر</span></div><div class="a"><button>‹</button></div></div>`).join("");
+    $("queueList").innerHTML = queue.map(rowHTML).join("");
+    $("queueEmpty").style.display = queue.length?"none":"block";
+    $("clearQueueBtn").hidden = !queue.length;
+    if(f){ const vm=VIDEOS.filter(v=>((v.title||"")+(v.sub||"")).includes(f));
+      $("searchList").innerHTML = (TRACKS.map((tr,i)=>({tr,i})).filter(x=>match(x.tr)).map(x=>rowHTML(x.i)).join("") + vm.map(v=>{ const st=v.thumb?` style="background-image:url(${v.thumb});background-size:cover;background-position:center"`:``; return `<div class="vRow" data-v="${v.id}"><div class="c vImg"${st}><i>▶</i></div><div class="m"><b>${esc(v.title||"")}</b><span>ویدیو${v.sub?" • "+esc(v.sub):""}</span></div><div class="a"><button>‹</button></div></div>`; }).join("")) || `<div class="emptyBox">نتیجه‌ای پیدا نشد.</div>`; }
+  }
+
+  function switchTab(name){
+    document.querySelectorAll(".page").forEach(p=>p.hidden=true);
+    $("page-"+name).hidden=false;
+    document.querySelectorAll("#bottomNav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
+    closeDrawer();
+    window.scrollTo({top:0});
+  }
+
+  function tick(){
+    clearInterval(timer);
+    timer=setInterval(()=>{
+      if(!playing) return;
+      if(TRACKS[cur]&&TRACKS[cur].audio) return; // صوت واقعی خودش جلو می‌رود
+      prog+=1;
+      const tr=TRACKS[cur];
+      if(prog>=tr.dur){ next(); return; }
+      paintProg();
+    },1000);
+  }
+  function paintProg(){
+    const tr=TRACKS[cur]; if(!tr) return;
+    const pct=(prog/tr.dur*100);
+    document.querySelector("#miniProg i").style.width=pct+"%";
+    $("seekBar").value=Math.round(pct*10);
+    $("curT").textContent=fmt(prog);
+    $("durT").textContent=fmt(tr.dur);
+  }
+  // موتور صوت واقعی + ویدیو
+  const audioEl=new Audio(); audioEl.preload="metadata";
+  const audioURLCache={};
+  function blobURL(id,cache){ if(!id) return Promise.resolve(null); if(cache[id]) return Promise.resolve(cache[id]);
+    return idb.get(id).then(b=>{ if(!b) return null; const u=URL.createObjectURL(b); cache[id]=u; return u; }).catch(()=>null); }
+  audioEl.ontimeupdate=()=>{ if(cur<0) return; const tr=TRACKS[cur]; if(!tr||!tr.audio) return; prog=audioEl.currentTime||0; paintProg(); };
+  audioEl.onended=()=>next();
+  audioEl.onplay=()=>{ if(TRACKS[cur]&&TRACKS[cur].audio){ playing=true; syncIcons(); } };
+  audioEl.onpause=()=>{ if(TRACKS[cur]&&TRACKS[cur].audio){ playing=false; syncIcons(); } };
+  function togglePlay(){ if(cur<0){ openTrack(0); return; } const tr=TRACKS[cur]; if(!tr) return;
+    if(tr.audio){ try{ if(audioEl.paused) audioEl.play().catch(()=>{}); else audioEl.pause(); }catch(e){} }
+    else { playing=!playing; syncIcons(); } }
+  const videoURLCache={};
+  let curV=null,vShuffle=false,vRepeat=false;
+  function vSyncIcon(){ const paused=$("videoEl").paused;
+    $("vPlayIcon").innerHTML=paused?'<path d="M8 5v14l11-7z"/>':'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'; }
+  function openVideo(id){
+    const v=VIDEOS.find(x=>x.id===id); if(!v) return;
+    if(!v.blob){ alert("برای این ویدیو هنوز فایلی آپلود نشده."); return; }
+    try{ audioEl.pause(); }catch(e){}
+    curV=id;
+    blobURL(v.blob,videoURLCache).then(u=>{
+      if(!u){ alert("فایل ویدیو پیدا نشد."); return; }
+      $("videoTitle").textContent=v.title||""; $("videoSub").textContent=v.sub||"";
+      $("vLyric").hidden=true; $("vRel").hidden=true;
+      const ve=$("videoEl"); ve.loop=vRepeat; ve.src=u;
+      $("videoSheet").hidden=false; $("scrim").hidden=false;
+      ve.play().catch(()=>{}); vSyncIcon();
+    });
+  }
+  function vStep(d){ if(!VIDEOS.length) return; let k=VIDEOS.findIndex(x=>x.id===curV); if(k<0)k=0;
+    if(vShuffle&&VIDEOS.length>1){ let n; do{ n=Math.floor(Math.random()*VIDEOS.length); }while(n===k); k=n; }
+    else k=(k+d+VIDEOS.length)%VIDEOS.length;
+    openVideo(VIDEOS[k].id); }
+  function closeVideo(){ const ve=$("videoEl"); try{ ve.pause(); }catch(e){} ve.removeAttribute("src"); try{ ve.load(); }catch(e){}
+    curV=null; $("videoSheet").hidden=true;
+    if($("playerSheet").hidden&&$("adminSheet").hidden) $("scrim").hidden=true; }
+  function openTrack(i,autoplay=true){
+    if(!TRACKS[i]) return;
+    try{ audioEl.pause(); }catch(e){}
+    cur=i; prog=0; playing=autoplay;
+    plays[i]=(plays[i]||0)+1; try{ localStorage.setItem("nava-plays",JSON.stringify(plays)); }catch(e){}
+    const tr=TRACKS[i];
+    $("miniPlayer").hidden=false;
+    $("miniTitle").textContent=tr.t||""; $("miniSub").textContent=(tr.m||"")+" • "+(tr.s||"");
+    $("miniCover").textContent=(tr.t||"؟").slice(0,2); $("miniCover").style.background=tr.cover?`url(${tr.cover}) center/cover`:tr.c;
+    $("sheetCover").textContent=(tr.t||"").slice(0,6); $("sheetCover").style.background=tr.cover?`url(${tr.cover}) center/cover`:`radial-gradient(120% 130% at 50% 0%,${tr.c},#050505)`;
+    $("sheetTitle").textContent=tr.t||""; $("sheetSub").textContent=tr.s||""; $("sheetMaddah").textContent=tr.m||"";
+    if(tr.audio){ blobURL(tr.audio,audioURLCache).then(u=>{ if(u&&cur===i){ audioEl.src=u; if(autoplay) audioEl.play().catch(()=>{}); } }); }
+    syncIcons(); paintProg(); tick(); const si=$("searchInput"); renderLists(si?(si.value||""):""); renderHome();
+  }
+  function syncIcons(){
+    $("miniPlayIcon").innerHTML = playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';
+    $("shPlayPath").setAttribute("d", playing?"M6 5h4v14H6zM14 5h4v14h-4z":"M8 5v14l11-7z");
+    const tr=TRACKS[cur];
+    if(tr){ $("miniFav").textContent=favs.has(cur)?"♥":"♡"; $("miniFav").style.color=favs.has(cur)?"#ff453a":"#fff";
+      $("shFav").textContent=(favs.has(cur)?"♥ ":"♡ ")+"علاقه"; }
+  }
+  function next(){ if(!queue.length) {playing=false;syncIcons();return;} let k=queue.indexOf(cur); openTrack(queue[(k+1+queue.length)%queue.length]); showSheet(true); }
+  function prev(){ if(!queue.length) return; let k=queue.indexOf(cur); if(k<0)k=0; openTrack(queue[(k-1+queue.length)%queue.length]); showSheet(true); }
+  function showSheet(on){ $("playerSheet").hidden=!on; $("scrim").hidden=!on; }
+  let collTag=null,collReturn=false;
+  function collRowHTML(i){ const tr=TRACKS[i]; if(!tr) return "";
+    const inner=tr.cover?"":esc((tr.t||"").slice(0,2));
+    const st=tr.cover?` style="background-image:url(${tr.cover});background-size:cover;background-position:center"`:` style="background:linear-gradient(150deg,${tr.c||"#333"},#101010)"`;
+    return `<div class="cRow" data-i="${i}"><div class="cCov"${st}>${inner}</div><div class="cMeta"><b>${esc(tr.t||"")}</b><span>${esc(tr.m||"")}${tr.dur?` • ${fmt(tr.dur)}`:""}</span></div>${isAdmin?`<button class="cDel" data-cdel="${i}" aria-label="حذف">✕</button>`:""}</div>`; }
+  function refreshColl(){ if(collTag==null) return; const idx=TRACKS.map((tr,i)=>({tr,i})).filter(x=>(x.tr.tag||"")===collTag).map(x=>x.i);
+    $("collList").innerHTML=idx.map(collRowHTML).join("");
+    $("collEmpty").hidden=idx.length>0; }
+  function openColl(tag,title){ collTag=tag;
+    $("collTitle").textContent=title||tag;
+    refreshColl();
+    switchTab("coll"); }
+  $("collAddBtn").onclick=()=>{ if(!isAdmin) return openAdminLogin(); if(!collTag) return;
+    TRACKS.push({t:"مداحی جدید",s:"",m:"",c:"#0e5a4a",tag:collTag,dur:180,audio:null,afile:"",cover:null,addedAt:Date.now()});
+    try{ saveTracks(); }catch(err){ alert("حافظه پر شد."); TRACKS.pop(); return; }
+    syncMaddahs(); renderAll(); renderAdmLists(); collReturn=true; closeEditor();
+    $("adminSheet").hidden=false; $("scrim").hidden=false; openTrackEditor(TRACKS.length-1); };
+  $("collBack").onclick=()=>switchTab("home");
+  function closeDrawer(){ $("drawer").hidden=true; $("scrim").hidden = $("playerSheet").hidden; }
+
+  document.addEventListener("click",e=>{
+    const goto=e.target.closest("[data-goto]"); if(goto){ switchTab(goto.dataset.goto); return; }
+    const tab=e.target.closest("#bottomNav button"); if(tab){ switchTab(tab.dataset.tab); return; }
+    const mc=e.target.closest("[data-m]"); if(mc){ openSearch(mc.dataset.m); return; }
+    const fb=e.target.closest("[data-f]"); if(fb){ e.stopPropagation(); const i=+fb.dataset.f; favs.has(i)?favs.delete(i):favs.add(i); save(); syncIcons(); renderLists($("searchInput").value||""); return; }
+    const qb=e.target.closest("[data-q]"); if(qb){ e.stopPropagation(); const i=+qb.dataset.q; if(!queue.includes(i))queue.push(i); save(); renderLists($("searchInput").value||""); qb.textContent="✓"; setTimeout(()=>renderLists($("searchInput").value||""),700); return; }
+    const del=e.target.closest("[data-cdel]"); if(del){ e.stopPropagation(); if(!isAdmin) return; const di=+del.dataset.cdel, dt=TRACKS[di]; if(!dt) return; if(!confirm(`«${dt.t}» حذف شود؟`)) return; if(dt.audio) idb.del(dt.audio).catch(()=>{}); TRACKS.splice(di,1); try{ saveTracks(); }catch(err){} syncMaddahs(); renderAll(); refreshColl(); return; }
+    const vc=e.target.closest("[data-v]"); if(vc){ openVideo(vc.dataset.v); return; }
+    const vr=e.target.closest(".vRow[data-i]"); if(vr){ openTrack(+vr.dataset.i); showSheet(true); return; }
+    const cr=e.target.closest(".cRow[data-i]"); if(cr){ openTrack(+cr.dataset.i); showSheet(true); return; }
+    const hc=e.target.closest(".heroSlide"); if(hc){ const sl=slides[+(hc.dataset.s??-1)]; if(sl&&sl.tag){ openColl(sl.tag,String(sl.title||"").replace(/\n/g," ").trim()||sl.sub||sl.tag); return; } const i=+(hc.dataset.track??0); openTrack(i); showSheet(true); return; }
+    const tc=e.target.closest(".tCard"); if(tc){ const i=+(tc.dataset.i??tc.dataset.track??0); openTrack(i); showSheet(true); return; }
+  });
+
+  $("miniToggle").onclick=()=>togglePlay();
+  $("miniPlayer").onclick=e=>{ if(e.target.closest("button"))return; showSheet(true); };
+  $("miniFav").onclick=()=>{ if(cur<0)return; favs.has(cur)?favs.delete(cur):favs.add(cur); save(); syncIcons(); renderLists(); };
+  $("shPlay").onclick=()=>togglePlay();
+  $("shNext").onclick=next; $("shPrev").onclick=prev;
+  $("shFav").onclick=()=>{ favs.has(cur)?favs.delete(cur):favs.add(cur); save(); syncIcons(); renderLists(); };
+  $("shAdd").onclick=function(){ if(!queue.includes(cur)){queue.push(cur);save();renderLists();} this.textContent="✓ اضافه شد"; setTimeout(()=>this.textContent="＋ فهرست پخش",900); };
+  $("shShare").onclick=()=>{ const tr=TRACKS[cur]; const url="https://perchance.org/"+(window.generatorName||"")+ "#track-"+cur; (navigator.share?navigator.share({title:tr.t,text:tr.m+" • "+tr.s,url}):navigator.clipboard.writeText(tr.t+" - "+url)).catch(()=>{}); };
+  $("sheetClose").onclick=()=>showSheet(false);
+  $("scrim").onclick=()=>{ const ve=$("videoEl"); if(ve){ try{ve.pause();}catch(e){} } $("videoSheet").hidden=true; showSheet(false); closeDrawer(); $("adminSheet").hidden=true; };
+  $("seekBar").oninput=function(){ const tr=TRACKS[cur]; if(!tr) return;
+    if(tr.audio){ try{ audioEl.currentTime=Math.round(this.value/1000*tr.dur); }catch(e){} }
+    else { prog=Math.round(this.value/1000*tr.dur); paintProg(); } };
+  $("videoClose").onclick=()=>closeVideo();
+  $("videoMore").onclick=()=>{ const v=VIDEOS.find(x=>x.id===curV); const url="https://perchance.org/"+(window.generatorName||""); (navigator.share?navigator.share({title:(v&&v.title)||"ویدیو",text:(v&&v.sub)||"",url}):navigator.clipboard.writeText(url)).catch(()=>{}); };
+  $("vPlay").onclick=()=>{ const ve=$("videoEl"); try{ if(ve.paused) ve.play().catch(()=>{}); else ve.pause(); }catch(e){} };
+  $("vNext").onclick=()=>vStep(1); $("vPrev").onclick=()=>vStep(-1);
+  $("vShuffle").onclick=function(){ vShuffle=!vShuffle; this.classList.toggle("on",vShuffle); };
+  $("vRepeat").onclick=function(){ vRepeat=!vRepeat; this.classList.toggle("on",vRepeat); try{ $("videoEl").loop=vRepeat; }catch(e){} };
+  $("vSeek").oninput=function(){ const ve=$("videoEl"); if(ve.duration&&isFinite(ve.duration)) try{ ve.currentTime=this.value/1000*ve.duration; }catch(e){} };
+  (function(){ const ve=$("videoEl");
+    ve.onloadedmetadata=()=>{ $("vDur").textContent=fmt(ve.duration||0); };
+    ve.ontimeupdate=()=>{ if(!ve.duration||!isFinite(ve.duration)) return; $("vSeek").value=Math.round(ve.currentTime/ve.duration*1000); $("vCur").textContent=fmt(ve.currentTime); };
+    ve.onplay=()=>vSyncIcon(); ve.onpause=()=>vSyncIcon();
+    ve.onended=()=>{ if(!vRepeat) vStep(1); };
+  })();
+  $("vLyricBtn").onclick=()=>{ const v=VIDEOS.find(x=>x.id===curV);
+    $("vLyric").textContent=(v&&v.lyric)?v.lyric:"متن شعری برای این ویدیو ثبت نشده.";
+    const willShow=$("vLyric").hidden; $("vLyric").hidden=!willShow; $("vRel").hidden=true; };
+  $("vRelBtn").onclick=()=>{ const others=VIDEOS.filter(x=>x.id!==curV);
+    $("vRel").innerHTML=others.length?others.map(v=>{ const st=v.thumb?` style="background-image:url(${v.thumb})"`:``; return `<div class="vRelRow" data-v="${v.id}"><div class="cCov"${st}></div><div class="cMeta"><b>${esc(v.title||"")}</b><span>${esc(v.sub||"")}</span></div></div>`; }).join(""):`<div class="emptyBox">ویدیوی دیگری نیست.</div>`;
+    const willShow=$("vRel").hidden; $("vRel").hidden=!willShow; $("vLyric").hidden=true; };
+  $("clearQueueBtn").onclick=()=>{ queue=[]; save(); renderLists(); };
+
+  function openSearch(q=""){ $("searchOver").hidden=false; $("searchInput").value=q; renderLists(q); setTimeout(()=>$("searchInput").focus(),50); }
+  $("searchBtn").onclick=()=>openSearch();
+  $("searchClose").onclick=()=>$("searchOver").hidden=true;
+  $("searchInput").oninput=function(){ renderLists(this.value); };
+  $("menuBtn").onclick=()=>{ $("drawer").hidden=false; $("scrim").hidden=false; };
+  $("installBtn").onclick=()=>alert("در اندروید: منوی ⋮ مرورگر → Add to Home Screen / نصب برنامه. در آیفون: Share → Add to Home Screen.");
+  $("heroRow").addEventListener("scroll",function(){ const w=this.firstElementChild?this.firstElementChild.offsetWidth+12:1; const i=Math.min(slides.length-1,Math.max(0,Math.round(Math.abs(this.scrollLeft)/w))); const dots=document.querySelectorAll("#heroDots span"); dots.forEach((d,k)=>d.classList.toggle("on",k===i)); },{passive:true});
+
+  // ===== سطح دسترسی مدیر =====
+  let isAdmin=sessionStorage.getItem("nava-admin")==="1";
+  syncMaddahs(); renderHero(); renderHome(); renderLists(); syncAdminUI();
+  window.switchTab=switchTab;
+  function syncAdminUI(){ $("adminPanelBtn").hidden=!isAdmin; $("adminLoginBtn").textContent=isAdmin?"مدیر: فعال ✓":"ورود مدیر (افزودن آهنگ)"; if($("collAddBtn")) $("collAddBtn").hidden=!isAdmin; const dh=document.querySelector("#drawerHead span"); if(dh) dh.textContent=isAdmin?"مرجع مداحی فارسی • مدیر فعال":"مرجع مداحی فارسی"; refreshColl(); }
+  let logoTaps=0,logoTimer=null;
+  $("logoEl").style.cursor="pointer";
+  $("logoEl").onclick=()=>{ logoTaps++; clearTimeout(logoTimer); logoTimer=setTimeout(()=>logoTaps=0,2500); if(logoTaps>=5){ logoTaps=0; openAdminLogin(); } };
+  $("adminLoginBtn").onclick=()=>{ if(isAdmin) openAdmin(); else openAdminLogin(); };
+  $("adminPanelBtn").onclick=()=>openAdmin();
+  function openAdminLogin(){ closeDrawer(); $("adminLogin").hidden=false; $("pinInput").value=""; setTimeout(()=>$("pinInput").focus(),50); }
+  $("pinCancel").onclick=()=>{ $("adminLogin").hidden=true; };
+  $("pinOk").onclick=()=>{
+    const pin=$("pinInput").value.trim(), saved=localStorage.getItem("nava-pin")||"1234";
+    if(pin===saved){ isAdmin=true; sessionStorage.setItem("nava-admin","1"); $("adminLogin").hidden=true; syncAdminUI(); openAdmin(); }
+    else alert("رمز اشتباه است.");
+  };
+  function openAdmin(){ if(!isAdmin) return openAdminLogin(); closeEditor(); switchATab("slides"); renderAdmLists(); $("adminSheet").hidden=false; $("scrim").hidden=false; }
+  function switchATab(name){ document.querySelectorAll("#admTabs button").forEach(b=>b.classList.toggle("on",b.dataset.atab===name)); document.querySelectorAll("#adminSheet .atab").forEach(p=>p.hidden=p.id!=="atab-"+name); }
+  $("adminClose").onclick=()=>{ $("adminSheet").hidden=true; $("scrim").hidden=$("playerSheet").hidden; };
+  let pvAudio=null;
+  function stopPreview(){ if(pvAudio){ try{ pvAudio.pause(); }catch(e){} pvAudio=null; } }
+  const TRACK_COLORS=["#0e5a4a","#5a1a0e","#1a2a5a","#6b1212","#3a3a3f","#123a6b","#0e3a2e","#2e2e33","#4a2a0e"];
+  function fileToResizedDataURL(file,maxW,qual){ return new Promise((res,rej)=>{ const img=new Image();
+    img.onload=()=>{ const sc=Math.min(1,maxW/img.width); const c=document.createElement("canvas"); c.width=Math.max(1,Math.round(img.width*sc)); c.height=Math.max(1,Math.round(img.height*sc)); c.getContext("2d").drawImage(img,0,0,c.width,c.height); try{ URL.revokeObjectURL(img.src); }catch(e){} try{ res(c.toDataURL("image/jpeg",qual)); }catch(e){ rej(e); } };
+    img.onerror=()=>rej(new Error("img")); img.src=URL.createObjectURL(file); }); }
+  function detectDuration(url,isVideo){ return new Promise(res=>{ const el=isVideo?document.createElement("video"):new Audio(); el.preload="metadata";
+    el.onloadedmetadata=()=>{ const d=Math.round(el.duration||0); try{ URL.revokeObjectURL(url); }catch(e){} res(isFinite(d)?d:0); };
+    el.onerror=()=>res(0); el.src=url; }); }
+  function renderAdmLists(){
+    $("admSlideList").innerHTML=slides.map((sl,i)=>`<div class="admRow" data-i="${i}"><span>${esc(sl.title.replace(/\n/g," / "))}</span><span class="rowBtns"><button data-act="up"${i===0?" disabled":""}>↑</button><button data-act="down"${i===slides.length-1?" disabled":""}>↓</button><button data-act="edit">ویرایش</button></span></div>`).join("")||`<div class="emptyBox">بنری نیست.</div>`;
+    $("admTrackList").innerHTML=TRACKS.map((tr,i)=>`<div class="admRow" data-i="${i}"><span>${esc(tr.t||"بی‌نام")} — ${esc(tr.m||"")}${tr.audio?' <span class="abadge">صوتی</span>':""}</span><span class="rowBtns"><button data-act="edit">ویرایش</button></span></div>`).join("")||`<div class="emptyBox">آهنگی نیست.</div>`;
+    $("admVideoList").innerHTML=VIDEOS.map(v=>`<div class="admRow" data-i="${v.id}"><span>${esc(v.title||"بی‌نام")}</span><span class="rowBtns"><button data-act="edit">ویرایش</button></span></div>`).join("")||`<div class="emptyBox">ویدیویی نیست.</div>`;
+  }
+  function showEditor(html){ stopPreview(); $("admTabs").hidden=true; document.querySelectorAll("#adminSheet .atab").forEach(p=>p.hidden=true); $("admEditor").hidden=false; $("admForm").innerHTML=html; }
+  function closeEditor(){ stopPreview(); $("admEditor").hidden=true; const on=document.querySelector("#admTabs button.on"); $("admTabs").hidden=false; switchATab(on?on.dataset.atab:"slides"); }
+  function openSlideEditor(i){
+    const sl=slides[i]; if(!sl) return;
+    showEditor(`<div class="admSlide">
+      <label>تیتر (هر خط یک سطر)<textarea data-f="title" rows="2">${esc(sl.title)}</textarea></label>
+      <label>متن طلایی بالای تیتر<input data-f="top" value="${esc(sl.top||"")}" placeholder="مثلاً: مجموعه مداحی"></label>
+      <label>متن کوچک پایین تیتر (داخل بنر)<input data-f="bot" value="${esc(sl.bot||"")}" placeholder="مثلاً: ویژه‌برنامه"></label>
+      <label>نوشته زیر بنر<input data-f="sub" value="${esc(sl.sub)}"></label>
+      <label>دسته آهنگ‌ها (با لمس بنر باز می‌شود)<input data-f="tag" value="${esc(sl.tag||"")}" placeholder="مثلاً: معصومه"></label>
+      <div style="color:#888;font-size:12px;line-height:1.9">آهنگ‌هایی که در «ویرایش آهنگ» همین برچسب را در فیلد «برچسب بخش» دارند، در صفحه این بنر لیست می‌شوند.</div>
+      <label>پس‌زمینه</label>
+      <div class="bgPick">${["green","red","blue","dark"].map(b=>`<button class="sw ${b}${sl.bg===b?" on":""}" data-ebg="${b}"></button>`).join("")}</div>
+      <div class="admPhoto">${sl.img?`<img src="${sl.img}">`:`<div class="noImg">بدون عکس</div>`}<span><button data-ephoto="1">آپلود عکس</button>${sl.img?` <button data-ermphoto="1">حذف عکس</button>`:""}</span></div>
+      <input type="file" id="edPhotoFile" accept="image/*" hidden>
+      <label>با لمس باز شود:<select data-f="track">${TRACKS.map((tr,k)=>`<option value="${k}"${k===(sl.track??0)?" selected":""}>${esc(tr.t||"")} — ${esc(tr.m||"")}</option>`).join("")}</select></label>
+      <label class="chk"><input type="checkbox" data-f="small"${sl.small?" checked":""}> تیتر کوچک‌تر</label>
+      <div class="admRowBtns"><button data-edel="1" class="danger">حذف این بنر</button></div>
+    </div>`);
+    const form=$("admForm");
+    form.oninput=e=>{ const f=e.target.dataset.f; if(!f||!slides[i]) return;
+      if(e.target.type==="checkbox") slides[i][f]=e.target.checked;
+      else if(f==="track") slides[i][f]=+e.target.value;
+      else slides[i][f]=e.target.value;
+      try{ saveSlides(); }catch(err){ alert("حافظه پر شد."); return; }
+      renderHero(); renderAdmLists(); };
+    form.onclick=e=>{
+      if(e.target.dataset.ebg){ slides[i].bg=e.target.dataset.ebg; saveSlides(); renderHero(); openSlideEditor(i); renderAdmLists(); return; }
+      if(e.target.dataset.ephoto){ form.querySelector("#edPhotoFile").click(); return; }
+      if(e.target.dataset.ermphoto){ slides[i].img=null; saveSlides(); renderHero(); openSlideEditor(i); renderAdmLists(); return; }
+      if(e.target.dataset.edel){ if(confirm("این بنر حذف شود؟")){ slides.splice(i,1); saveSlides(); renderHero(); renderAdmLists(); closeEditor(); } return; }
+    };
+    form.onchange=e=>{
+      if(e.target.id!=="edPhotoFile") return;
+      const file=e.target.files[0]; if(!file) return;
+      fileToResizedDataURL(file,1200,.82).then(d=>{ slides[i].img=d;
+        try{ saveSlides(); }catch(err){ alert("عکس جا نشد."); slides[i].img=null; return; }
+        renderHero(); openSlideEditor(i); renderAdmLists();
+      }).catch(()=>alert("این عکس خوانده نشد."));
+    };
+  }
+  function openTrackEditor(i){
+    const tr=TRACKS[i]; if(!tr) return;
+    showEditor(`<div class="admSlide">
+      <label>نام آهنگ<input data-f="t" value="${esc(tr.t||"")}"></label>
+      <label>مداح<input data-f="m" list="maddahDL" value="${esc(tr.m||"")}"><datalist id="maddahDL">${MADDAHS.map(m=>`<option value="${esc(m.name)}">`).join("")}</datalist></label>
+      <label>مناسبت / دسته<input data-f="s" value="${esc(tr.s||"")}"></label>
+      <label>برچسب بخش (مثل هادی)<input data-f="tag" value="${esc(tr.tag||"")}" placeholder="خالی = فقط تازه‌ها"></label>
+      <label>رنگ کاور</label>
+      <div class="bgPick">${TRACK_COLORS.map(c=>`<button class="sw${tr.c===c?" on":""}" data-ec="${c}" style="background:${c}"></button>`).join("")}</div>
+      <div class="admPhoto">${tr.cover?`<img src="${tr.cover}">`:`<div class="noImg">بدون کاور</div>`}<span><button data-ecover="1">آپلود کاور</button>${tr.cover?` <button data-ermcover="1">حذف</button>`:""}</span></div>
+      <input type="file" id="edCoverFile" accept="image/*" hidden>
+      <label>فایل صوتی</label>
+      <div class="admMedia">${tr.audio?`<span>✓ ${esc(tr.afile||"صوت")} (${faNum(tr.dur||0)} ثانیه)</span><span><button data-epreview="1">پیشنمایش</button> <button data-erma="1">حذف صوت</button></span>`:`<span>صوتی ندارد (پخش نمایشی)</span>`}</div>
+      <div class="admRowBtns"><button data-eaudio="1">آپلود فایل صوتی</button></div>
+      <input type="file" id="edAudioFile" accept="audio/*" hidden>
+      <div class="admRowBtns"><button data-edel="1" class="danger">حذف این آهنگ</button></div>
+    </div>`);
+    const form=$("admForm");
+    form.oninput=e=>{ const f=e.target.dataset.f; if(!f||!TRACKS[i]) return;
+      TRACKS[i][f]=e.target.value;
+      try{ saveTracks(); }catch(err){ alert("حافظه پر شد."); return; }
+      syncMaddahs(); renderHome(); renderAdmLists(); };
+    form.onclick=e=>{
+      if(e.target.dataset.ec){ TRACKS[i].c=e.target.dataset.ec; saveTracks(); renderAll(); openTrackEditor(i); renderAdmLists(); return; }
+      if(e.target.dataset.ecover){ form.querySelector("#edCoverFile").click(); return; }
+      if(e.target.dataset.ermcover){ TRACKS[i].cover=null; saveTracks(); renderAll(); openTrackEditor(i); renderAdmLists(); return; }
+      if(e.target.dataset.eaudio){ form.querySelector("#edAudioFile").click(); return; }
+      if(e.target.dataset.epreview){ togglePreviewButton(e.target,TRACKS[i].audio); return; }
+      if(e.target.dataset.erma){ const aid=TRACKS[i].audio; TRACKS[i].audio=null; TRACKS[i].afile=""; if(aid) idb.del(aid).catch(()=>{}); saveTracks(); renderAll(); openTrackEditor(i); renderAdmLists(); return; }
+      if(e.target.dataset.edel){ if(confirm("این آهنگ حذف شود؟")){ const aid=TRACKS[i].audio; if(aid) idb.del(aid).catch(()=>{}); TRACKS.splice(i,1); saveTracks(); renderAll(); renderAdmLists(); closeEditor(); } return; }
+    };
+    form.onchange=e=>{
+      if(e.target.id==="edCoverFile"){ const file=e.target.files[0]; if(!file) return;
+        fileToResizedDataURL(file,640,.8).then(d=>{ TRACKS[i].cover=d;
+          try{ saveTracks(); }catch(err){ alert("کاور جا نشد."); TRACKS[i].cover=null; return; }
+          renderAll(); openTrackEditor(i); renderAdmLists();
+        }).catch(()=>alert("این عکس خوانده نشد.")); return; }
+      if(e.target.id==="edAudioFile"){ const file=e.target.files[0]; if(!file) return;
+        const nid="a"+Date.now().toString(36);
+        stopPreview();
+        idb.put(nid,file).then(()=>{
+          if(TRACKS[i].audio) idb.del(TRACKS[i].audio).catch(()=>{});
+          TRACKS[i].audio=nid; TRACKS[i].afile=file.name;
+          detectDuration(URL.createObjectURL(file),false).then(d=>{ TRACKS[i].dur=d||180;
+            try{ saveTracks(); }catch(err){ alert("ذخیره ناموفق بود."); }
+            renderAll(); openTrackEditor(i); renderAdmLists(); });
+        }).catch(()=>alert("ذخیره صوت ناموفق بود.")); return; }
+    };
+  }
+  function togglePreviewButton(btn,audioId){
+    if(pvAudio){ stopPreview(); try{ btn.textContent="پیشنمایش"; }catch(e){} return; }
+    blobURL(audioId,audioURLCache).then(u=>{ if(!u){ alert("فایل صوت پیدا نشد."); return; }
+      pvAudio=new Audio(u);
+      pvAudio.onended=()=>{ stopPreview(); try{ btn.textContent="پیشنمایش"; }catch(e){} };
+      pvAudio.play().then(()=>{ btn.textContent="توقف"; }).catch(()=>alert("پخش نشد.")); });
+  }
+  function openVideoEditor(id){
+    const v=VIDEOS.find(x=>x.id===id); if(!v) return;
+    showEditor(`<div class="admSlide">
+      <label>عنوان ویدیو<input data-f="title" value="${esc(v.title||"")}"></label>
+      <label>توضیح زیر<input data-f="sub" value="${esc(v.sub||"")}"></label>
+      <label>متن شعر<textarea data-f="lyric" rows="3" placeholder="متن شعر این نماهنگ">${esc(v.lyric||"")}</textarea></label>
+      <label>فایل ویدیو</label>
+      <div class="admMedia">${v.blob?`<span>✓ ${esc(v.vfile||"ویدیو")} (${faNum(v.dur||0)} ثانیه)</span>`:`<span>ویدیویی آپلود نشده</span>`}</div>
+      <div class="admRowBtns"><button data-ee="1">آپلود / تعویض ویدیو</button></div>
+      <input type="file" id="edVideoFile" accept="video/*" hidden>
+      <video id="edVideoPrev" controls playsinline preload="metadata"${v.blob?"":" hidden"}></video>
+      <div class="admPhoto">${v.thumb?`<img src="${v.thumb}">`:`<div class="noImg">بدون کاور</div>`}<span><button data-ethumb="1">آپلود کاور</button>${v.thumb?` <button data-ermthumb="1">حذف</button>`:""}</span></div>
+      <input type="file" id="edThumbFile" accept="image/*" hidden>
+      <div class="admRowBtns"><button data-edel="1" class="danger">حذف این ویدیو</button></div>
+    </div>`);
+    const form=$("admForm");
+    if(v.blob) blobURL(v.blob,videoURLCache).then(u=>{ const pv=form.querySelector("#edVideoPrev"); if(u&&pv){ pv.src=u; pv.hidden=false; } });
+    form.oninput=e=>{ const f=e.target.dataset.f; if(!f) return;
+      v[f]=e.target.value;
+      try{ saveVideos(); }catch(err){ alert("حافظه پر شد."); return; }
+      renderHome(); renderAdmLists(); };
+    form.onclick=e=>{
+      if(e.target.dataset.ee){ form.querySelector("#edVideoFile").click(); return; }
+      if(e.target.dataset.ethumb){ form.querySelector("#edThumbFile").click(); return; }
+      if(e.target.dataset.ermthumb){ v.thumb=null; saveVideos(); renderHome(); openVideoEditor(id); renderAdmLists(); return; }
+      if(e.target.dataset.edel){ if(confirm("این ویدیو حذف شود؟")){ if(v.blob) idb.del(v.blob).catch(()=>{}); VIDEOS.splice(VIDEOS.indexOf(v),1); saveVideos(); renderHome(); renderAdmLists(); closeEditor(); } return; }
+    };
+    form.onchange=e=>{
+      if(e.target.id==="edVideoFile"){ const file=e.target.files[0]; if(!file) return;
+        const nid="v"+Date.now().toString(36);
+        idb.put(nid,file).then(()=>{
+          if(v.blob) idb.del(v.blob).catch(()=>{});
+          v.blob=nid; v.vfile=file.name;
+          detectDuration(URL.createObjectURL(file),true).then(d=>{ v.dur=d||0;
+            try{ saveVideos(); }catch(err){ alert("ذخیره ناموفق بود."); }
+            renderHome(); openVideoEditor(id); renderAdmLists(); });
+        }).catch(()=>alert("ذخیره ویدیو ناموفق بود (حافظه).")); return; }
+      if(e.target.id==="edThumbFile"){ const file=e.target.files[0]; if(!file) return;
+        fileToResizedDataURL(file,640,.8).then(d=>{ v.thumb=d;
+          try{ saveVideos(); }catch(err){ alert("کاور جا نشد."); v.thumb=null; return; }
+          renderHome(); openVideoEditor(id); renderAdmLists();
+        }).catch(()=>alert("این عکس خوانده نشد.")); return; }
+    };
+  }
+  $("adminSheet").addEventListener("click",e=>{
+    const tab=e.target.closest("[data-atab]"); if(tab){ closeEditor(); switchATab(tab.dataset.atab); return; }
+    if(e.target.id==="admBack"){ closeEditor(); if(collReturn){ collReturn=false; $("adminSheet").hidden=true; if($("playerSheet").hidden) $("scrim").hidden=true; refreshColl(); } return; }
+    if(e.target.id==="admAddSlide"){ if(slides.length>=10){ alert("حداکثر ۱۰ بنر."); return; } slides.push({title:"بنر جدید",top:"",bot:"",sub:"",bg:"dark",img:null,track:0,tag:"",small:false}); saveSlides(); renderHero(); renderAdmLists(); openSlideEditor(slides.length-1); return; }
+    if(e.target.id==="admAddTrack"){ TRACKS.push({t:"آهنگ جدید",s:"",m:"",c:"#0e5a4a",tag:"",dur:180,audio:null,afile:"",cover:null,addedAt:Date.now()}); try{ saveTracks(); }catch(err){ alert("حافظه پر شد."); TRACKS.pop(); return; } renderAll(); renderAdmLists(); openTrackEditor(TRACKS.length-1); return; }
+    if(e.target.id==="admAddVideo"){ const nid="v"+Date.now().toString(36); VIDEOS.push({id:nid,title:"ویدیوی جدید",sub:"",blob:null,vfile:"",dur:0,thumb:null}); try{ saveVideos(); }catch(err){ alert("حافظه پر شد."); VIDEOS.pop(); return; } renderHome(); renderAdmLists(); openVideoEditor(nid); return; }
+    const row=e.target.closest(".admRow");
+    if(row&&row.parentElement){
+      const list=row.parentElement.id, act=e.target.dataset.act; if(!act) return;
+      if(list==="admSlideList"){ const k=+row.dataset.i;
+        if(act==="edit"){ openSlideEditor(k); return; }
+        if(act==="up"&&k>0){ const t=slides[k-1]; slides[k-1]=slides[k]; slides[k]=t; }
+        if(act==="down"&&k<slides.length-1){ const t=slides[k+1]; slides[k+1]=slides[k]; slides[k]=t; }
+        saveSlides(); renderHero(); renderAdmLists(); return; }
+      if(list==="admTrackList"){ if(act==="edit") openTrackEditor(+row.dataset.i); return; }
+      if(list==="admVideoList"){ if(act==="edit") openVideoEditor(row.dataset.i); return; }
+    }
+  });
+  // (افزودن بنر از تب بنرها انجام می‌شود)
+  $("admReset").onclick=()=>{ if(confirm("همه‌چیز برگردد به حالت پیش‌فرض؟ (بنرها، آهنگ‌ها و ویدیوها)")){ slides=JSON.parse(JSON.stringify(DEFAULT_SLIDES)); TRACKS=JSON.parse(JSON.stringify(DEFAULT_TRACKS)); VIDEOS=[]; try{ saveSlides(); saveTracks(); saveVideos(); }catch(e){} renderAll(); renderAdmLists(); closeEditor(); } };
+  $("admExport").onclick=async()=>{
+    try{
+      const toURL=id=>idb.get(id).then(b=>b?new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>res(null); r.readAsDataURL(b); }):null);
+      const tracks=[];
+      for(const t of TRACKS){ tracks.push({...t,audioData:t.audio?await toURL(t.audio):null}); }
+      const videos=[];
+      for(const v of VIDEOS){ videos.push({...v,blobData:v.blob?await toURL(v.blob):null}); }
+      const blob=new Blob([JSON.stringify({app:"nava",slides,tracks,videos})],{type:"application/json"});
+      const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="nava-backup.json"; a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    }catch(e){ alert("خروجی ناموفق بود."); }
+  };
+  $("admImportBtn").onclick=()=>$("admImportFile").click();
+  $("admImportFile").onchange=function(){ const f=this.files[0]; if(!f) return; const r=new FileReader();
+    r.onload=async()=>{ try{
+      const o=JSON.parse(r.result);
+      const dataURLtoBlob=async d=>{ const res=await fetch(d); return await res.blob(); };
+      if(Array.isArray(o.tracks)){
+        for(const t of TRACKS) if(t.audio) idb.del(t.audio).catch(()=>{});
+        for(const v of VIDEOS) if(v.blob) idb.del(v.blob).catch(()=>{});
+        TRACKS=[];
+        for(const t of o.tracks.slice(0,200)){
+          const nt={t:String(t.t||"بی‌نام").slice(0,120),s:String(t.s||"").slice(0,120),m:String(t.m||"").slice(0,60),c:String(t.c||"#0e5a4a"),tag:String(t.tag||""),dur:Math.max(30,+t.dur||180),addedAt:+t.addedAt||0,audio:null,afile:String(t.afile||""),cover:(typeof t.cover==="string"&&t.cover.startsWith("data:image"))?t.cover:null};
+          if(typeof t.audioData==="string"&&t.audioData.startsWith("data:audio")){ const nid="a"+Date.now().toString(36)+Math.floor(Math.random()*999); await idb.put(nid,await dataURLtoBlob(t.audioData)); nt.audio=nid; }
+          TRACKS.push(nt);
+        }
+      }
+      if(Array.isArray(o.videos)){
+        VIDEOS=[];
+        for(const v of o.videos.slice(0,100)){
+          const nv={id:"v"+Date.now().toString(36)+Math.floor(Math.random()*9999),title:String(v.title||"بی‌نام").slice(0,120),sub:String(v.sub||"").slice(0,120),blob:null,vfile:String(v.vfile||""),dur:Math.max(0,+v.dur||0),lyric:String(v.lyric||"").slice(0,5000),thumb:(typeof v.thumb==="string"&&v.thumb.startsWith("data:image"))?v.thumb:null};
+          if(typeof v.blobData==="string"&&v.blobData.startsWith("data:video")){ await idb.put(nv.id,await dataURLtoBlob(v.blobData)); nv.blob=nv.id; }
+          VIDEOS.push(nv);
+        }
+      }
+      const arr=Array.isArray(o)?o:o.slides;
+      if(Array.isArray(arr)){
+        slides=arr.filter(s=>s&&typeof s.title==="string").slice(0,10).map(s=>({title:String(s.title).slice(0,120),sub:String(s.sub||"").slice(0,120),bg:["green","red","blue","dark"].includes(s.bg)?s.bg:"dark",img:(typeof s.img==="string"&&s.img.startsWith("data:image"))?s.img:null,track:Math.min(TRACKS.length-1,Math.max(0,+s.track||0)),tag:String(s.tag||""),top:String(s.top||""),bot:String(s.bot||""),small:!!s.small}));
+        if(!slides.length) throw 0;
+      }
+      saveSlides(); saveTracks(); saveVideos(); renderAll(); renderAdmLists(); closeEditor();
+      alert("درون‌ریزی انجام شد.");
+    }catch(err){ alert("فایل معتبر نیست."); } };
+    r.readAsText(f); this.value="";
+  };
+  $("pinSave").onclick=()=>{ const v=$("newPinInput").value.trim(); if(v.length<4){ alert("رمز حداقل ۴ رقم باشد."); return; } localStorage.setItem("nava-pin",v); $("newPinInput").value=""; alert("رمز جدید ثبت شد."); };
+  $("admLogout").onclick=()=>{ isAdmin=false; sessionStorage.removeItem("nava-admin"); $("adminSheet").hidden=true; $("scrim").hidden=$("playerSheet").hidden; syncAdminUI(); };
+})();
+</script>
+<script>
+// ثبت سرویس‌ورکر برای نصب‌پذیری (PWA) — روی خود پرچنس ممکن است محدود باشد، در نسخه نصبی/استندالون کامل کار می‌کند
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("src/sw.js").catch(()=>{});
+  });
+}
+</script>
+
+</body>
+</html>
